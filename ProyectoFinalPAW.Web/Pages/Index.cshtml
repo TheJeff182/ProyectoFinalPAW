@@ -4,10 +4,22 @@
     ViewData["Title"] = "Dashboard";
 }
 
+
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="mb-0">Dashboard</h1>
-    <a class="btn btn-outline-primary" asp-page-handler="Export">Exportar JSON</a>
+
+    @* Se muestran los botones para importar y exportar JSON. *@
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-success" asp-page="/ImportJson">
+            Importar JSON
+        </a>
+
+        <a class="btn btn-outline-primary" asp-page-handler="Export">
+            Exportar JSON
+        </a>
+    </div>
 </div>
+
 
 @* Se muestra una sección por cada fuente. *@
 @foreach (var source in Model.Dashboard.Sources)

@@ -1,0 +1,31 @@
+﻿@page
+@model ProyectoFinalPAW.Web.Pages.ImportJsonModel
+
+@{
+    ViewData["Title"] = "Importar JSON";
+}
+
+<div class="container mt-4">
+    <h2>Importar JSON de otros grupos</h2>
+
+    <p>Seleccione un archivo JSON que cumpla el contrato MediaHub 1.0.</p>
+
+    <form method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label asp-for="ArchivoJson" class="form-label">Archivo JSON</label>
+            <input asp-for="ArchivoJson" type="file" accept=".json"
+                   class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Validar JSON
+        </button>
+    </form>
+
+    @if (!string.IsNullOrEmpty(Model.Mensaje))
+    {
+        <div class="alert alert-info mt-3">
+            @Model.Mensaje
+        </div>
+    }
+</div>
