@@ -1,4 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using ProyectoFinalPAW.Infrastructure;
+using ProyectoFinalPAW.Infrastructure.Persistence;
+using ProyectoFinalPAW.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,7 +11,21 @@ builder.Services.AddRazorPages();
 // Se registran los Providers, la caché y el agregador.
 builder.Services.AddInfrastructure();
 
+// Se registra la base de datos SQLite. El archivo mediahub.db queda en la carpeta del proyecto Web.
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? $"Data Source={Path.Combine(builder.Environment.ContentRootPath, "mediahub.db")}";
+builder.Services.AddPersistence(connectionString);
+// Se registra el servicio que entrega el usuario actual (el id sale de la sesión, no del navegador).
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
 var app = builder.Build();
+
+// Se aplican las migraciones pendientes: la base de datos se crea o actualiza al iniciar la app.
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
