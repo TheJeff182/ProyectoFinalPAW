@@ -480,3 +480,9 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Base de datos local de SQLite (cada integrante crea la suya)
+mediahub.db
+mediahub.db-shm
+mediahub.db-wal
+*.Backup.tmp
