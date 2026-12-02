@@ -17,7 +17,10 @@ public static class DependencyInjection
         services.AddHttpClient<IContentProvider, ImgflipProvider>();
         services.AddHttpClient<IContentProvider, TvMazeProvider>();
         services.AddHttpClient<IContentProvider, SpaceflightNewsProvider>();
-
+        services.AddHttpClient<IContentProvider, OpenLibraryProvider>();
+        //services.AddHttpClient<IContentProvider, JikanProvider>();
+        // Se registra Kitsu como reemplazo de Jikan xq esa API se descontinuo en Octubre 2026
+        services.AddHttpClient<IContentProvider, KitsuProvider>();
         // Se registra el agregador del dashboard.
         services.AddScoped<DashboardAggregator>();
 
