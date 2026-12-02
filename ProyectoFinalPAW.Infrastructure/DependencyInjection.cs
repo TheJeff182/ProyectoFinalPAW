@@ -21,6 +21,19 @@ public static class DependencyInjection
         //services.AddHttpClient<IContentProvider, JikanProvider>();
         // Se registra Kitsu como reemplazo de Jikan xq esa API se descontinuo en Octubre 2026
         services.AddHttpClient<IContentProvider, KitsuProvider>();
+
+        // APIs restantes del plan (sección 5). Las que usan key la leen de User Secrets:
+        // ApiKeys:Currents, ApiKeys:Giphy, ApiKeys:Nasa y ApiKeys:Pexels.
+        // Se limita la espera a 15 segundos para que una API lenta no deje el dashboard cargando.
+        static void LimitarEspera(HttpClient client) => client.Timeout = TimeSpan.FromSeconds(15);
+        services.AddHttpClient<IContentProvider, CurrentsProvider>(LimitarEspera);
+        services.AddHttpClient<IContentProvider, GiphyProvider>(LimitarEspera);
+        services.AddHttpClient<IContentProvider, NasaApodProvider>(LimitarEspera);
+        // Pexels se reemplazó por Lorem Picsum: Pexels pausó la entrega de API keys nuevas.
+        services.AddHttpClient<IContentProvider, PicsumProvider>(LimitarEspera);
+        // Art Institute se reemplazó por Cleveland: su servidor bloquea las imágenes fuera de artic.edu.
+        services.AddHttpClient<IContentProvider, ClevelandArtProvider>(LimitarEspera);
+
         // Se registra el agregador del dashboard.
         services.AddScoped<DashboardAggregator>();
 

@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ProyectoFinalPAW.Core.Entities;
@@ -10,6 +11,8 @@ using ProyectoFinalPAW.Web.Services;
 
 namespace ProyectoFinalPAW.Web.Pages;
 
+// Solo los usuarios con sesión iniciada pueden ver, marcar y exportar favoritos.
+[Authorize]
 public class FavoritosModel(
     IFavoriteRepository favorites,
     DashboardAggregator aggregator,
@@ -102,8 +105,8 @@ public class FavoritosModel(
             if (!saved)
             {
                 // Si no, viene del dashboard: el item se busca en el servidor para no confiar en lo que envíe el navegador.
-                var dashboard = await aggregator.BuildAsync(ct);
-                var source = dashboard.Sources.FirstOrDefault(s => s.Id == sourceId);
+                // Solo se consulta la fuente de ese item, no todo el dashboard.
+                var source = await aggregator.GetSourceAsync(sourceId, ct);
                 var item = source?.Items.FirstOrDefault(i => i.Id == itemId);
 
                 if (source is null || item is null)

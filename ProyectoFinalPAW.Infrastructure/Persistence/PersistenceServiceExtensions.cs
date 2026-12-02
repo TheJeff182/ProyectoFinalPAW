@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using ProyectoFinalPAW.Core.Entities;
 using ProyectoFinalPAW.Core.Interfaces;
 using ProyectoFinalPAW.Infrastructure.Services;
 
@@ -19,6 +21,12 @@ public static class PersistenceServiceExtensions
 
         // Se registra el servicio de importación, que necesita el repositorio de contenido.
         services.AddScoped<ImportService>();
+
+        // Se registran los servicios del login: usuarios, cifrado de contraseñas, validación y usuarios predefinidos.
+        services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+        services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+        services.AddScoped<AuthService>();
+        services.AddScoped<UsuarioSeeder>();
 
         return services;
     }

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using ProyectoFinalPAW.Infrastructure;
 using ProyectoFinalPAW.Infrastructure.Persistence;
@@ -19,12 +20,29 @@ builder.Services.AddPersistence(connectionString);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
+// Se registra el login con cookie: al iniciar sesión el servidor crea una cookie cifrada con el id del usuario.
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Login";
+        options.LogoutPath = "/Logout";
+        options.AccessDeniedPath = "/Login";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+        options.Cookie.Name = "MediaHub.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    });
+
 var app = builder.Build();
 
 // Se aplican las migraciones pendientes: la base de datos se crea o actualiza al iniciar la app.
+// Después se cargan los usuarios predefinidos (solo los que todavía no existen).
 using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+    await scope.ServiceProvider.GetRequiredService<UsuarioSeeder>().SeedAsync();
 }
 
 // Configure the HTTP request pipeline.
@@ -39,6 +57,8 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 
+// Primero se identifica al usuario (cookie) y después se revisan los permisos.
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

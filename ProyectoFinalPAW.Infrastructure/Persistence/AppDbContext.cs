@@ -4,13 +4,13 @@ using ProyectoFinalPAW.Core.Entities;
 namespace ProyectoFinalPAW.Infrastructure.Persistence;
 
 // Se define la base de datos de la aplicación: una clase por tabla (DbSet) y sus reglas.
-// Quien implemente el login cambia la clase base a IdentityDbContext (ver nota en el mensaje del equipo).
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     // Cada DbSet es una tabla de la base de datos.
     public DbSet<ContentSource> ContentSources => Set<ContentSource>();
     public DbSet<ContentItem> ContentItems => Set<ContentItem>();
     public DbSet<FavoriteItem> Favorites => Set<FavoriteItem>();
+    public DbSet<Usuario> Usuarios => Set<Usuario>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,6 +50,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
              .WithMany()
              .HasForeignKey(x => x.ContentItemId)
              .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Tabla Usuarios: usuarios predefinidos para el login. El nombre de usuario no se puede repetir.
+        modelBuilder.Entity<Usuario>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.NombreUsuario).IsRequired();
+            e.Property(x => x.NombreCompleto).IsRequired();
+            e.Property(x => x.PasswordHash).IsRequired();
+
+            e.HasIndex(x => x.NombreUsuario).IsUnique();
         });
     }
 }
