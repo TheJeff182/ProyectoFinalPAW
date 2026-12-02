@@ -21,7 +21,7 @@
             @foreach (var item in Model.Source.Items)
             {
                 <div class="col">
-                    <partial name="_MediaCard" model="item" />
+                    <partial name="_MediaCard" model="Model.Card(Model.Source.Id, item)" />
                 </div>
             }
         </div>

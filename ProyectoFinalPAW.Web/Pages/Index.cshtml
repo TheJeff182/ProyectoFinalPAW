@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model IndexModel
 @{
     ViewData["Title"] = "Dashboard";
@@ -34,12 +34,12 @@
         }
         else
         {
-            @* Los items son mostrados en una cuadrícula de tarjetas. *@
+            @* Los items son mostrados en una cuadrícula de tarjetas, con el botón de favorito. *@
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
                 @foreach (var item in source.Items)
                 {
                     <div class="col">
-                        <partial name="_MediaCard" model="item" />
+                        <partial name="_MediaCard" model="Model.Card(source.Id, item)" />
                     </div>
                 }
             </div>

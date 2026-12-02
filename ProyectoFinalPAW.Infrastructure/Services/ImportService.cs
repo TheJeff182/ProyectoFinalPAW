@@ -1,11 +1,16 @@
 ﻿
+using Microsoft.EntityFrameworkCore;
 using ProyectoFinalPAW.Core.Export;
 using ProyectoFinalPAW.Core.Import;
+using ProyectoFinalPAW.Core.Interfaces;
 
 namespace ProyectoFinalPAW.Infrastructure.Services;
 
+// Se informa si la importación funcionó y el mensaje que se muestra en pantalla.
+public record ImportResult(bool Success, string Message);
+
 // Se coordina la importación de archivos JSON de otros grupos.
-public class ImportService
+public class ImportService(IContentRepository content)
 {
     // Se utiliza el validador del contrato JSON 1.0.
     private readonly JsonImportValidator _validator = new();
@@ -31,5 +36,41 @@ public class ImportService
         mensaje = $"JSON válido. Fuentes: {totalFuentes}. Elementos: {totalElementos}.";
 
         return true;
+    }
+
+    // Se valida el JSON y, si es válido, se guarda en SQLite.
+    public async Task<ImportResult> ImportAsync(
+        string json,
+        CancellationToken ct = default)
+    {
+        if (!TryImport(json, out var dashboard, out var mensaje))
+        {
+            return new ImportResult(false, mensaje);
+        }
+
+        var inserted = 0;
+        var updated = 0;
+
+        try
+        {
+            // Inserta artículos nuevos y actualiza los existentes.
+            foreach (var source in dashboard!.Sources)
+            {
+                var result = await content.UpsertSourceAsync(source, ct);
+                inserted += result.Inserted;
+                updated += result.Updated;
+            }
+        }
+        catch (DbUpdateException)
+        {
+            return new ImportResult(
+                false,
+                "No se pudo guardar en la base de datos. Intente de nuevo.");
+        }
+
+        return new ImportResult(
+            true,
+            $"Importación completada. Fuentes: {dashboard.Sources.Count}. " +
+            $"Elementos nuevos: {inserted}. Elementos actualizados: {updated}.");
     }
 }

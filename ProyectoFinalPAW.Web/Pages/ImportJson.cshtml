@@ -18,14 +18,20 @@
         </div>
 
         <button type="submit" class="btn btn-primary">
-            Validar JSON
+            Importar JSON
         </button>
     </form>
 
+    @* Se muestra el resultado: verde si se importó y rojo si hubo un problema. *@
     @if (!string.IsNullOrEmpty(Model.Mensaje))
     {
-        <div class="alert alert-info mt-3">
+        <div class="alert @(Model.Exito ? "alert-success" : "alert-danger") mt-3">
             @Model.Mensaje
+
+            @if (Model.Exito)
+            {
+                <a asp-page="/Importados" class="alert-link ms-2">Ver importados</a>
+            }
         </div>
     }
 </div>
