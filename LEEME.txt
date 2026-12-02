@@ -1,0 +1,146 @@
+MEDIAHUB - PROYECTO FINAL PAW
+Base de datos, favoritos, importados y exportación de favoritos
+===============================================================
+
+QUÉ INCLUYE ESTE PROYECTO
+-------------------------
+Es el proyecto completo (la base del equipo + el trabajo de importación
+de Juan + la base de datos y los favoritos). Ya funciona de punta a punta
+con un usuario de prueba, porque el login todavía no está integrado.
+
+ 1. Base de datos SQLite con Entity Framework Core (se crea sola).
+ 2. Favoritos por usuario: botón ♡/♥ en cada tarjeta y página "Favoritos".
+ 3. Importación de JSON guardada en la BD sin duplicados (upsert).
+ 4. Página "Importados" (campo is_imported).
+ 5. Se puede marcar favorito un artículo importado: sale en las dos páginas.
+ 6. Exportar favoritos a JSON (formato estándar 1.0).
+
+
+CÓMO EJECUTARLO
+---------------
+ - Requisitos: .NET 10 SDK y Visual Studio.
+ - Abrir ProyectoFinalPAW.slnx.
+ - Ejecutar con Ctrl+F5 (Iniciar sin depurar).
+
+ IMPORTANTE: con F5 (con depurador) Visual Studio cierra la aplicación al
+ importar un JSON. Con Ctrl+F5 funciona bien. Si se quiere depurar con F5,
+ desactivar la Recarga activa (Hot Reload) en Herramientas > Opciones >
+ Depuración.
+
+ - NO hace falta instalar SQL Server ni correr scripts. Al ejecutar, la app
+   crea el archivo mediahub.db en la carpeta ProyectoFinalPAW.Web y aplica
+   las migraciones automáticamente.
+ - Cada integrante tiene su propio mediahub.db. No se comparte ni se sube.
+   Si algo se daña, se cierra la app, se borra mediahub.db (y los archivos
+   mediahub.db-shm y mediahub.db-wal) y se vuelve a ejecutar.
+ - Paquetes de Entity Framework en versión 10.0.0 (NO usar la 11, no es
+   compatible con .NET 10).
+
+
+BASE DE DATOS (3 TABLAS)
+------------------------
+ContentSources: Id (source.id), Name, Url, Category.
+
+ContentItems: Id, SourceId, ItemId (item.id), Title, MediaType, CreatedAt,
+  Category, Url, Thumbnail, Description, DataJson (el "data" como texto),
+  IsImported (is_imported), UpdatedAt.
+  No se repite: SourceId + ItemId.
+
+Favorites: Id, UserId, ContentItemId, IsFavorite (is_favorite), CreatedAt,
+  UpdatedAt.
+  No se repite: UserId + ContentItemId.
+
+ - is_imported está en ContentItems: todos los usuarios ven lo mismo en
+   "Importados".
+ - is_favorite está en Favorites: cada usuario tiene los suyos.
+ - Quitar un favorito NO borra la fila: IsFavorite pasa a false.
+ - Migraciones: Infrastructure/Persistence/Migrations (InitialCreate y
+   AddIsImported).
+
+
+DÓNDE ESTÁ CADA COSA
+--------------------
+ProyectoFinalPAW.Core
+  Entities/    ContentSource, ContentItem, FavoriteItem, ContentItemExtensions
+  Interfaces/  IContentRepository, IFavoriteRepository
+
+ProyectoFinalPAW.Infrastructure
+  Persistence/ AppDbContext, ContentRepository, FavoriteRepository,
+               PersistenceServiceExtensions, Migrations/
+  Services/    ImportService (ahora guarda en la BD)
+
+ProyectoFinalPAW.Web
+  Program.cs            registro de la BD, migraciones al iniciar y usuario actual
+  Services/CurrentUser.cs   usuario actual (ver sección del login)
+  Models/               MediaCardModel y CardPageModel (tarjetas con favorito)
+  Pages/Shared/_MediaCard.cshtml   tarjeta con el botón de favorito
+  Pages/Index, TVMaze, SpaceflightNews   usan CardPageModel
+  Pages/Favoritos   lista, quitar/marcar (Toggle) y exportar
+  Pages/Importados  artículos importados, agrupados por fuente
+  Pages/ImportJson  importa el archivo y guarda en la BD
+
+
+CÓMO FUNCIONA
+-------------
+ - Favorito: el formulario de la tarjeta envía la fuente y el id del item.
+   El servidor decide si lo marca o lo quita. El usuario sale del servidor
+   (ICurrentUser), nunca del navegador. Cada consulta filtra por UserId, por
+   eso nadie ve los favoritos de otro.
+ - Importar: ImportService valida el JSON (JsonImportValidator, de Juan) y,
+   si es válido, guarda cada fuente con IContentRepository.UpsertSourceAsync.
+   Si el item ya existe se actualiza la misma fila (no se borra, para no
+   perder favoritos). Si el archivo no es válido, no se guarda nada.
+ - Marcar favorito un item del dashboard lo guarda en ContentItems con
+   IsImported = false. Marcar uno importado reutiliza la misma fila.
+ - Exportar favoritos: Favoritos > "Exportar favoritos (JSON)". Genera el
+   formato 1.0 solo con los favoritos del usuario actual.
+
+
+LOGIN (PENDIENTE DEL EQUIPO)
+----------------------------
+Mientras no exista el login, en modo Development se usa el usuario de prueba
+"usuario-prueba" (Services/CurrentUser.cs, constante DevUserId).
+
+Para integrar el login con Identity:
+ 1. En AppDbContext.cs cambiar ": DbContext(options)" por
+    ": IdentityDbContext<IdentityUser>(options)" y poner
+    base.OnModelCreating(modelBuilder); como PRIMERA línea de OnModelCreating.
+ 2. Registrar Identity en Program.cs y agregar app.UseAuthentication();
+    antes de app.UseAuthorization();
+ 3. Crear UNA migración nueva (avisar antes, ver reglas).
+ 4. En CurrentUser.cs borrar DevUserId y el bloque marcado como TEMPORAL.
+ 5. Agregar [Authorize] a la página Favoritos.
+ 6. Borrar de la tabla Favorites las filas con UserId = 'usuario-prueba'
+    (con la llave foránea a AspNetUsers darían error).
+ El UserId es texto, igual que el Id de Identity.
+
+
+REGLAS PARA INTEGRAR SIN CHOCAR
+-------------------------------
+ - Un solo AppDbContext para todo el proyecto.
+ - Solo una persona crea migraciones a la vez. Si dos personas crean
+   migraciones por separado, hay que unirlas en una sola.
+ - La tarjeta _MediaCard ahora recibe un MediaCardModel (no un ExportItem).
+   Cualquier página que la use debe heredar de CardPageModel, llamar a
+   LoadFavoritesAsync en OnGet y dibujarla así:
+       <partial name="_MediaCard" model="Model.Card(sourceId, item)" />
+ - Archivos compartidos que se modificaron: Program.cs, _MediaCard.cshtml,
+   Index, TVMaze, SpaceflightNews, ImportService, ImportJson, Importados y
+   Favoritos. Si alguien también los cambió, comparar antes de reemplazar
+   (por ejemplo con WinMerge o con "Comparar" de VS Code).
+ - Si hay un campo nuevo en las tablas: pedirlo, porque implica migración.
+
+
+PRUEBAS RÁPIDAS
+---------------
+ 1. Dashboard: marcar ♡ en varias tarjetas; se ponen en ♥.
+ 2. Favoritos: aparecen solo esos; ♥ los quita.
+ 3. Dashboard > Exportar JSON; luego Importar JSON con ese archivo:
+    mensaje verde con elementos nuevos. Repetir: nuevos 0, actualizados N
+    (sin duplicados).
+ 4. Importados: aparecen agrupados por fuente. Marcar ♡ en uno: sale
+    también en Favoritos.
+ 5. Favoritos > Exportar favoritos (JSON): descarga solo los favoritos.
+ 6. JSON con "version": "2.0": mensaje rojo y la BD no cambia.
+ 7. Seguridad: en DB Browser cambiar UserId de una fila de Favorites a
+    "otro-usuario": ya no aparece en Favoritos.
