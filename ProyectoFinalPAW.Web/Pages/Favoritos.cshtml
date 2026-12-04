@@ -1,0 +1,41 @@
+﻿@page
+@model FavoritosModel
+@{
+    ViewData["Title"] = "Favoritos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Favoritos</h1>
+
+    @* El botón de exportar solo aparece cuando hay favoritos. *@
+    @if (Model.IsLoggedIn && Model.Cards.Count > 0)
+    {
+        <a class="btn btn-outline-primary" asp-page-handler="Export">Exportar favoritos (JSON)</a>
+    }
+</div>
+
+@if (!Model.IsLoggedIn)
+{
+    @* Sin usuario no se puede mostrar nada. *@
+    <div class="alert alert-warning">Inicia sesión para ver tus favoritos.</div>
+}
+else if (Model.Cards.Count == 0)
+{
+    <div class="alert alert-info">
+        Todavía no tienes favoritos. Marca el ♡ de cualquier tarjeta del Dashboard para guardarla aquí.
+    </div>
+}
+else
+{
+    <p class="text-muted">@Model.Cards.Count favorito(s)</p>
+
+    @* Los favoritos son mostrados con la misma cuadrícula de tarjetas compartida. *@
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+        @foreach (var card in Model.Cards)
+        {
+            <div class="col">
+                <partial name="_MediaCard" model="card" />
+            </div>
+        }
+    </div>
+}

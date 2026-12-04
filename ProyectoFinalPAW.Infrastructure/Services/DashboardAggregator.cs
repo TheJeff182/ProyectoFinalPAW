@@ -24,6 +24,12 @@ public class DashboardAggregator(IEnumerable<IContentProvider> providers, IMemor
         };
     }
 
+    public async Task<ExportSource?> GetSourceAsync(string sourceId, CancellationToken ct = default)
+    {
+        var provider = providers.FirstOrDefault(p => p.SourceId == sourceId);
+        return provider is null ? null : await GetCachedAsync(provider, ct);
+    }
+
     // La respuesta de cada fuente es guardada en caché para no gastar la cuota de la API.
     private async Task<ExportSource> GetCachedAsync(IContentProvider provider, CancellationToken ct)
     {

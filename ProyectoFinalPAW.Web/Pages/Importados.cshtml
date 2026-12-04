@@ -1,0 +1,38 @@
+﻿@page
+@model ImportadosModel
+@{
+    ViewData["Title"] = "Importados";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Importados</h1>
+    <a class="btn btn-outline-success" asp-page="/ImportJson">Importar JSON</a>
+</div>
+
+@if (Model.Total == 0)
+{
+    <div class="alert alert-info">
+        Todavía no hay artículos importados. Usa "Importar JSON" para cargar el archivo de otro grupo.
+    </div>
+}
+else
+{
+    <p class="text-muted">@Model.Total artículo(s) importado(s)</p>
+
+    @* Se muestra una sección por cada fuente importada. *@
+    @foreach (var group in Model.Groups)
+    {
+        <section class="mb-5">
+            <h2 class="h4">@group.SourceName <small class="text-muted">(@group.Category)</small></h2>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+                @foreach (var card in group.Cards)
+                {
+                    <div class="col">
+                        <partial name="_MediaCard" model="card" />
+                    </div>
+                }
+            </div>
+        </section>
+    }
+}

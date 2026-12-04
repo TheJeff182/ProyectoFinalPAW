@@ -1,18 +1,30 @@
-﻿@page
+@page
 @model IndexModel
 @{
     ViewData["Title"] = "Dashboard";
 }
 
+
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="mb-0">Dashboard</h1>
-    <a class="btn btn-outline-primary" asp-page-handler="Export">Exportar JSON</a>
+
+    @* Se muestran los botones para importar y exportar JSON. *@
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-success" asp-page="/ImportJson">
+            Importar JSON
+        </a>
+
+        <a class="btn btn-outline-primary" asp-page-handler="Export">
+            Exportar JSON
+        </a>
+    </div>
 </div>
+
 
 @* Se muestra una sección por cada fuente. *@
 @foreach (var source in Model.Dashboard.Sources)
 {
-    <section class="mb-5">
+    <section id="@source.Id" class="mb-5">
         <h2 class="h4">@source.Name <small class="text-muted">(@source.Category)</small></h2>
 
         @* Se avisa cuando la fuente no devolvió contenido. *@
@@ -22,12 +34,12 @@
         }
         else
         {
-            @* Los items son mostrados en una cuadrícula de tarjetas. *@
+            @* Los items son mostrados en una cuadrícula de tarjetas, con el botón de favorito. *@
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
                 @foreach (var item in source.Items)
                 {
                     <div class="col">
-                        <partial name="_MediaCard" model="item" />
+                        <partial name="_MediaCard" model="Model.Card(source.Id, item)" />
                     </div>
                 }
             </div>

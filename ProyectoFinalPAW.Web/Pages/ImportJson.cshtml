@@ -1,0 +1,68 @@
+﻿@page
+@model ProyectoFinalPAW.Web.Pages.ImportJsonModel
+
+@{
+    ViewData["Title"] = "Importar JSON";
+}
+
+<div class="container mt-4">
+    <h2>Importar JSON de otros grupos</h2>
+
+    <p>Seleccione un archivo JSON que cumpla el contrato MediaHub 1.0.</p>
+
+    <form method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label asp-for="ArchivoJson" class="form-label">Archivo JSON</label>
+            <input asp-for="ArchivoJson" type="file" accept=".json"
+                   class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Evaluar JSON
+        </button>
+    </form>
+
+    @if (Model.Previsualizacion is not null)
+    {
+        <div class="card mt-4">
+            <div class="card-body">
+                <h3 class="h5">Resumen del archivo</h3>
+                <dl class="row mb-3">
+                    <dt class="col-sm-4">Versión</dt>
+                    <dd class="col-sm-8">@Model.Previsualizacion.Version</dd>
+
+                    <dt class="col-sm-4">Fecha de exportación</dt>
+                    <dd class="col-sm-8">
+                        @(Model.Previsualizacion.ExportedAt?.ToString("yyyy-MM-dd HH:mm:ss 'UTC'") ?? "No indicada")
+                    </dd>
+
+                    <dt class="col-sm-4">Exportado por</dt>
+                    <dd class="col-sm-8">@Model.Previsualizacion.ExportedBy</dd>
+
+                    <dt class="col-sm-4">Número de articulos a importar</dt>
+                    <dd class="col-sm-8">@Model.Previsualizacion.ArticleCount</dd>
+                </dl>
+
+                <form method="post" asp-page-handler="Confirmar">
+                    <input type="hidden" asp-for="TokenPrevisualizacion" />
+                    <button type="submit" class="btn btn-success">
+                        Proceder a importar
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+
+    @* Se muestra el resultado: verde si se importó y rojo si hubo un problema. *@
+    @if (!string.IsNullOrEmpty(Model.Mensaje))
+    {
+        <div class="alert @(Model.Exito ? "alert-success" : "alert-danger") mt-3">
+            @Model.Mensaje
+
+            @if (Model.Exito)
+            {
+                <a asp-page="/Importados" class="alert-link ms-2">Ver importados</a>
+            }
+        </div>
+    }
+</div>
