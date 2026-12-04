@@ -18,9 +18,40 @@
         </div>
 
         <button type="submit" class="btn btn-primary">
-            Importar JSON
+            Evaluar JSON
         </button>
     </form>
+
+    @if (Model.Previsualizacion is not null)
+    {
+        <div class="card mt-4">
+            <div class="card-body">
+                <h3 class="h5">Resumen del archivo</h3>
+                <dl class="row mb-3">
+                    <dt class="col-sm-4">Versión</dt>
+                    <dd class="col-sm-8">@Model.Previsualizacion.Version</dd>
+
+                    <dt class="col-sm-4">Fecha de exportación</dt>
+                    <dd class="col-sm-8">
+                        @(Model.Previsualizacion.ExportedAt?.ToString("yyyy-MM-dd HH:mm:ss 'UTC'") ?? "No indicada")
+                    </dd>
+
+                    <dt class="col-sm-4">Exportado por</dt>
+                    <dd class="col-sm-8">@Model.Previsualizacion.ExportedBy</dd>
+
+                    <dt class="col-sm-4">Número de articulos a importar</dt>
+                    <dd class="col-sm-8">@Model.Previsualizacion.ArticleCount</dd>
+                </dl>
+
+                <form method="post" asp-page-handler="Confirmar">
+                    <input type="hidden" asp-for="TokenPrevisualizacion" />
+                    <button type="submit" class="btn btn-success">
+                        Proceder a importar
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
 
     @* Se muestra el resultado: verde si se importó y rojo si hubo un problema. *@
     @if (!string.IsNullOrEmpty(Model.Mensaje))

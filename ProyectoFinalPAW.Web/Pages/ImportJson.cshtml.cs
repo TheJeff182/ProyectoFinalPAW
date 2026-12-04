@@ -1,12 +1,18 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Caching.Memory;
+using ProyectoFinalPAW.Core.Export;
 using ProyectoFinalPAW.Infrastructure.Services;
 
 namespace ProyectoFinalPAW.Web.Pages
 {
-    public class ImportJsonModel(ImportService importService) : PageModel
+    public record ImportPreview(string Version, DateTime? ExportedAt, string ExportedBy, int ArticleCount);
+
+    public class ImportJsonModel(ImportService importService, IMemoryCache cache) : PageModel
     {
+        private const string CacheKeyPrefix = "import-json-";
+
         // Se recibe el archivo JSON seleccionado por el usuario.
         [BindProperty]
         public IFormFile? ArchivoJson { get; set; }
@@ -17,11 +23,18 @@ namespace ProyectoFinalPAW.Web.Pages
         // Indica si la importación terminó bien (cambia el color del mensaje).
         public bool Exito { get; set; }
 
+        // Contiene los datos principales del JSON validado antes de confirmarlo.
+        public ImportPreview? Previsualizacion { get; private set; }
+
+        // Identifica el JSON validado que se conserva temporalmente para la confirmación.
+        [BindProperty]
+        public string? TokenPrevisualizacion { get; set; }
+
         public void OnGet()
         {
         }
 
-        // Se procesa el archivo enviado desde el formulario.
+        // Se valida el archivo y se prepara su resumen sin guardarlo todavía en la base de datos.
         public async Task<IActionResult> OnPostAsync(CancellationToken ct)
         {
             // Se comprueba que el usuario haya seleccionado un archivo.
@@ -52,12 +65,55 @@ namespace ProyectoFinalPAW.Web.Pages
             using var reader = new StreamReader(ArchivoJson.OpenReadStream());
             var json = await reader.ReadToEndAsync(ct);
 
-            // Se valida el JSON y, si es correcto, se guarda en la base de datos sin duplicados.
+            // Se valida el JSON y se obtiene su contenido para mostrar la previsualización.
+            if (!importService.TryImport(json, out var dashboard, out var mensaje))
+            {
+                Mensaje = mensaje;
+                return Page();
+            }
+
+            TokenPrevisualizacion = $"{CacheKeyPrefix}{Guid.NewGuid():N}";
+            cache.Set(TokenPrevisualizacion, json, TimeSpan.FromMinutes(10));
+            Previsualizacion = CrearPrevisualizacion(dashboard!);
+
+            return Page();
+        }
+
+        // Se confirma la previsualización y se ejecuta el proceso existente de persistencia.
+        public async Task<IActionResult> OnPostConfirmarAsync(CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(TokenPrevisualizacion)
+                || !cache.TryGetValue(TokenPrevisualizacion, out string? json)
+                || string.IsNullOrWhiteSpace(json))
+            {
+                Mensaje = "La previsualización ha caducado. Seleccione el archivo JSON nuevamente.";
+                return Page();
+            }
+
             var result = await importService.ImportAsync(json, ct);
             Mensaje = result.Message;
             Exito = result.Success;
 
+            if (result.Success)
+            {
+                cache.Remove(TokenPrevisualizacion);
+                TokenPrevisualizacion = null;
+            }
+
             return Page();
+        }
+
+        // Construye el resumen visible con los metadatos y el total de artículos del JSON validado.
+        private static ImportPreview CrearPrevisualizacion(DashboardExport dashboard)
+        {
+            var articleCount = dashboard.Sources.Sum(source => source.Items.Count);
+            return new ImportPreview(
+                dashboard.Version,
+                dashboard.ExportedAt,
+                string.IsNullOrWhiteSpace(dashboard.ExportedBy)
+                    ? "No detallado"
+                    : dashboard.ExportedBy,
+                articleCount);
         }
     }
 }
