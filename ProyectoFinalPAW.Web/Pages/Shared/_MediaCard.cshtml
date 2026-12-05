@@ -35,6 +35,13 @@
         <small class="text-muted">@item.CreatedAt.ToString("yyyy-MM-dd")</small>
 
         <div class="d-flex gap-2">
+            @* Se agregan los botones para leer en voz alta y detener la lectura. *@
+            <button type="button" class="btn btn-sm btn-outline-success js-tts-play"
+                    data-tts-text="@($"{item.Title}. {item.Description}")"
+                    title="Leer en voz alta">🔊</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary js-tts-stop d-none"
+                    title="Detener lectura">⏹</button>
+
             @if (Model.CanFavorite)
             {
                 @* El formulario envía la fuente y el id del item; el servidor decide si se marca o se quita. *@
