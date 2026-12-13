@@ -3,23 +3,38 @@
 @model MediaCardModel
 @{
     var item = Model.Item;
+
+    // Se traduce el tipo de medio del estándar para mostrarlo en español.
+    var tipo = item.MediaType switch
+    {
+        "text" => "Texto",
+        "image" => "Imagen",
+        "gif" => "GIF",
+        "video" => "Video",
+        "audio" => "Audio",
+        _ => item.MediaType
+    };
 }
 
-@* Se muestra una tarjeta reutilizable para cualquier item del estándar. *@
-<div class="card h-100 shadow-sm">
-    @* La miniatura es mostrada solo si existe. *@
+@* Se muestra una tarjeta reutilizable para cualquier item del estándar. El atributo data-source le da el color de su fuente. *@
+<div class="card h-100" data-source="@Model.SourceId">
+    @* La miniatura es mostrada solo si existe; si no, se muestra un bloque con el tipo de medio. *@
     @if (!string.IsNullOrWhiteSpace(item.Thumbnail))
     {
         <img src="@item.Thumbnail" class="card-img-top" alt="@item.Title" loading="lazy"
              style="height: 200px; object-fit: cover;" />
     }
+    else
+    {
+        <div class="card-thumb-empty" aria-hidden="true">@tipo</div>
+    }
 
     <div class="card-body">
         @* Se muestran el tipo de medio y la categoría como etiquetas. *@
-        <span class="badge bg-primary">@item.MediaType</span>
+        <span class="media-badge">@tipo</span>
         @if (!string.IsNullOrWhiteSpace(item.Category))
         {
-            <span class="badge bg-secondary">@item.Category</span>
+            <span class="media-badge is-category">@item.Category</span>
         }
 
         <h5 class="card-title mt-2">@item.Title</h5>
@@ -38,9 +53,9 @@
             @* Se agregan los botones para leer en voz alta y detener la lectura. *@
             <button type="button" class="btn btn-sm btn-outline-success js-tts-play"
                     data-tts-text="@($"{item.Title}. {item.Description}")"
-                    title="Leer en voz alta">🔊</button>
+                    title="Leer en voz alta" aria-label="Leer en voz alta">🔊</button>
             <button type="button" class="btn btn-sm btn-outline-secondary js-tts-stop d-none"
-                    title="Detener lectura">⏹</button>
+                    title="Detener lectura" aria-label="Detener lectura">⏹</button>
 
             @if (Model.CanFavorite)
             {
@@ -51,7 +66,8 @@
                     <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
                     <button type="submit"
                             class="btn btn-sm @(Model.IsFavorite ? "btn-danger" : "btn-outline-danger")"
-                            title="@(Model.IsFavorite ? "Quitar de favoritos" : "Guardar en favoritos")">
+                            title="@(Model.IsFavorite ? "Quitar de favoritos" : "Guardar en favoritos")"
+                            aria-label="@(Model.IsFavorite ? "Quitar de favoritos" : "Guardar en favoritos")">
                         @(Model.IsFavorite ? "♥" : "♡")
                     </button>
                 </form>
@@ -61,7 +77,7 @@
                 @* Sin sesión, el corazón lleva al login y después regresa a esta misma página. *@
                 <a class="btn btn-sm btn-outline-secondary" asp-page="/Login"
                    asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")"
-                   title="Inicia sesión para guardar favoritos">♡</a>
+                   title="Inicia sesión para guardar favoritos" aria-label="Inicia sesión para guardar favoritos">♡</a>
             }
 
             @if (!string.IsNullOrWhiteSpace(item.Url))

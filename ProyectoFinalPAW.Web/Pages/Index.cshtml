@@ -4,9 +4,13 @@
     ViewData["Title"] = "Dashboard";
 }
 
-
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="mb-0">Dashboard</h1>
+<div class="page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="page-sub">
+            @Model.Dashboard.Sources.Count fuentes y @Model.Dashboard.Sources.Sum(s => s.Items.Count) artículos en un solo lugar.
+        </p>
+    </div>
 
     @* Se muestran los botones para importar y exportar JSON. *@
     <div class="d-flex gap-2">
@@ -20,12 +24,22 @@
     </div>
 </div>
 
+@* Accesos rápidos: cada fuente tiene su color y lleva a su sección. *@
+<nav class="channel-strip" aria-label="Fuentes">
+    @foreach (var source in Model.Dashboard.Sources)
+    {
+        <a class="channel-chip" href="#@source.Id" data-source="@source.Id">@source.Name</a>
+    }
+</nav>
 
 @* Se muestra una sección por cada fuente. *@
 @foreach (var source in Model.Dashboard.Sources)
 {
-    <section id="@source.Id" class="mb-5">
-        <h2 class="h4">@source.Name <small class="text-muted">(@source.Category)</small></h2>
+    <section id="@source.Id" class="channel" data-source="@source.Id">
+        <div class="channel-head">
+            <h2>@source.Name</h2>
+            <span class="channel-tag">@source.Category</span>
+        </div>
 
         @* Se avisa cuando la fuente no devolvió contenido. *@
         @if (source.Items.Count == 0)

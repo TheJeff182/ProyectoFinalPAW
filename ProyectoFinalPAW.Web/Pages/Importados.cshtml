@@ -1,11 +1,17 @@
-﻿@page
+@page
 @model ImportadosModel
 @{
     ViewData["Title"] = "Importados";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="mb-0">Importados</h1>
+<div class="page-head">
+    <div>
+        <h1>Importados</h1>
+        @if (Model.Total > 0)
+        {
+            <p class="page-sub">@Model.Total artículo(s) importado(s)</p>
+        }
+    </div>
     <a class="btn btn-outline-success" asp-page="/ImportJson">Importar JSON</a>
 </div>
 
@@ -17,13 +23,14 @@
 }
 else
 {
-    <p class="text-muted">@Model.Total artículo(s) importado(s)</p>
-
     @* Se muestra una sección por cada fuente importada. *@
     @foreach (var group in Model.Groups)
     {
-        <section class="mb-5">
-            <h2 class="h4">@group.SourceName <small class="text-muted">(@group.Category)</small></h2>
+        <section class="channel" data-source="@group.Cards.First().SourceId">
+            <div class="channel-head">
+                <h2>@group.SourceName</h2>
+                <span class="channel-tag">@group.Category</span>
+            </div>
 
             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
                 @foreach (var card in group.Cards)
