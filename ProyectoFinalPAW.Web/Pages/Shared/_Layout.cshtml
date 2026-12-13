@@ -1,39 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ProyectoFinalPAW.Web</title>
+    <meta name="color-scheme" content="dark" />
+    <title>@ViewData["Title"] - MediaHub</title>
     <script type="importmap"></script>
+
+    @* Tipografías: Bricolage Grotesque para títulos y Figtree para el texto. Si no cargan, se usa la fuente del sistema. *@
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" />
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ProyectoFinalPAW.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-3">
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg mh-nav">
             <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">MediaHub</a>
+                <a class="mh-brand" asp-area="" asp-page="/Index">
+                    <span class="mh-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                    MediaHub
+                </a>
 
                 <button class="navbar-toggler" type="button"
                         data-bs-toggle="collapse"
                         data-bs-target=".navbar-collapse"
                         aria-controls="navbarSupportedContent"
                         aria-expanded="false"
-                        aria-label="Toggle navigation">
+                        aria-label="Mostrar u ocultar el menú">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
                 <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                    <ul class="navbar-nav flex-grow-1 ms-lg-3">
 
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Dashboard</a>
+                            <a class="nav-link" asp-area="" asp-page="/Index">Dashboard</a>
                         </li>
 
                         <!-- Menú con las 10 fuentes. TVMaze y Spaceflight News tienen página propia; las demás llevan a su sección del dashboard. -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-dark" href="#" role="button"
+                            <a class="nav-link dropdown-toggle" href="#" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">Fuentes</a>
                             <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" asp-area="" asp-page="/TVMaze">TVMaze</a></li>
@@ -52,34 +62,34 @@
 
                         <!-- Enlace a la página de artículos importados. -->
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Importados">Importados</a>
+                            <a class="nav-link" asp-area="" asp-page="/Importados">Importados</a>
                         </li>
 
                         <!-- Enlace a la página de artículos favoritos. -->
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Favoritos">Favoritos</a>
+                            <a class="nav-link" asp-area="" asp-page="/Favoritos">Favoritos</a>
                         </li>
                     </ul>
 
                     @* Se muestra quién tiene la sesión iniciada y el botón para cerrarla, o el enlace para iniciarla. *@
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav align-items-lg-center">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <span class="nav-link text-dark text-nowrap">
+                                <span class="nav-link mh-user text-nowrap">
                                     Hola, @(User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity.Name)
                                 </span>
                             </li>
                             <li class="nav-item">
                                 <form method="post" asp-area="" asp-page="/Logout" class="d-inline">
-                                    <button type="submit" class="nav-link btn btn-link text-dark text-nowrap">Cerrar sesión</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">Cerrar sesión</button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark text-nowrap" asp-area="" asp-page="/Login"
+                                <a class="btn btn-sm btn-primary text-nowrap" asp-area="" asp-page="/Login"
                                    asp-route-returnUrl="@($"{Context.Request.Path}{Context.Request.QueryString}")">Iniciar sesión</a>
                             </li>
                         }
@@ -95,10 +105,10 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - ProyectoFinalPAW.Web -
-            <a asp-area="" asp-page="/Privacy">Privacy</a>
+    <footer class="mh-footer">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>&copy; 2026 MediaHub</span>
+            <a asp-area="" asp-page="/Privacy">Privacidad</a>
         </div>
     </footer>
 

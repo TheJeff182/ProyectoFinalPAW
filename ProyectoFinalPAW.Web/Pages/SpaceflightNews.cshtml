@@ -4,10 +4,18 @@
     ViewData["Title"] = "Spaceflight News";
 }
 
-<h1 class="mb-4">Spaceflight News</h1>
+<div class="page-head">
+    <div>
+        <h1>Spaceflight News</h1>
+        <p class="page-sub">Noticias de exploración espacial.</p>
+    </div>
+</div>
 
-<section class="mb-5">
-    <h2 class="h4">@Model.Source.Name <small class="text-muted">(@Model.Source.Category)</small></h2>
+<section class="channel" data-source="@Model.Source.Id">
+    <div class="channel-head">
+        <h2>@Model.Source.Name</h2>
+        <span class="channel-tag">@Model.Source.Category</span>
+    </div>
 
     @* Se avisa cuando Spaceflight News no devolvió contenido. *@
     @if (Model.Source.Items.Count == 0)
