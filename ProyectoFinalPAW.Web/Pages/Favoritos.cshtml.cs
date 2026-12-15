@@ -1,5 +1,4 @@
 ﻿using System.Text;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using ProyectoFinalPAW.Core.Entities;
@@ -11,8 +10,8 @@ using ProyectoFinalPAW.Web.Services;
 
 namespace ProyectoFinalPAW.Web.Pages;
 
-// Solo los usuarios con sesión iniciada pueden ver, marcar y exportar favoritos.
-[Authorize]
+// Los favoritos se muestran únicamente para el usuario actual; las operaciones protegidas
+// validan explícitamente la sesión en cada handler.
 public class FavoritosModel(
     IFavoriteRepository favorites,
     DashboardAggregator aggregator,
